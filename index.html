@@ -1,340 +1,1114 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>DragoFinance</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#07080a">
+    <title>DragoFinance — Control Your Money, Build Your Empire</title>
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Alpine.js -->
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <style>
-    body {
-      background: linear-gradient(rgba(10, 15, 30, 0.78), rgba(10, 15, 30, 0.90)),
-                  url('bg.jpeg.jpeg') center/cover no-repeat fixed;
-      min-height: 100vh;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
+    <!-- Tailwind CSS, Alpine.js, Chart.js & Lucide Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-    .glass {
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade-up {
-      animation: fadeUp 0.5s ease-out forwards;
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
-    }
-    .animate-float {
-      animation: float 3s ease-in-out infinite;
-    }
-  </style>
-</head>
-<body class="pb-16">
-
-  <div x-data="dragoApp()" x-init="init()" class="max-w-md mx-auto px-4 pt-6 space-y-5">
-
-    <!-- Header Profil -->
-    <div class="flex items-center justify-between animate-fade-up">
-      <div class="flex items-center gap-3">
-        <img
-          :src="profileImg"
-          alt="Profil"
-          class="w-12 h-12 rounded-full object-cover border-2 border-emerald-400 shadow-lg animate-float cursor-pointer"
-          @click="$refs.ppInput.click()"
-          title="Ketuk untuk ganti foto"
-        />
-        <input type="file" x-ref="ppInput" accept="image/*" class="hidden" @change="changePP($event)" />
-        <div>
-          <p class="text-xs text-slate-300">Selamat datang,</p>
-          <h1 class="text-lg font-bold tracking-wide text-white" x-text="userName"></h1>
-        </div>
-      </div>
-      <button
-        @click="editName()"
-        class="glass px-3 py-1.5 rounded-full text-xs text-slate-200 hover:bg-white/10 transition"
-      >
-        Edit Nama
-      </button>
-    </div>
-
-    <!-- Kartu Total Tabungan -->
-    <div class="glass rounded-3xl p-5 shadow-2xl animate-fade-up relative overflow-hidden">
-      <div class="flex items-center justify-between mb-1">
-        <span class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">Total Tabungan</span>
-        <button @click="showSaldo = !showSaldo" class="p-1.5 rounded-full hover:bg-white/10 transition" aria-label="Toggle Saldo">
-          <!-- Ikon Mata Terbuka -->
-          <svg x-show="showSaldo" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-          </svg>
-          <!-- Ikon Mata Tertutup -->
-          <svg x-show="!showSaldo" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18" />
-          </svg>
-        </button>
-      </div>
-
-      <h2 class="text-3xl font-extrabold tracking-tight text-white mb-4">
-        <span x-show="showSaldo" x-text="formatRupiah(totalSaldo)"></span>
-        <span x-show="!showSaldo">Rp ••••••••</span>
-      </h2>
-
-      <!-- Progress Target -->
-      <div class="space-y-1.5">
-        <div class="flex justify-between text-xs text-slate-300">
-          <span>Target: <strong class="text-white" x-text="showSaldo ? formatRupiah(target) : 'Rp ••••••'"></strong></span>
-          <span class="text-emerald-400 font-semibold" x-text="progressPercent() + '%'"></span>
-        </div>
-        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-          <div
-            class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full transition-all duration-500"
-            :style="'width: ' + Math.min(progressPercent(), 100) + '%'"
-          ></div>
-        </div>
-        <button @click="setTarget()" class="text-[11px] text-cyan-300 hover:underline pt-1">
-          Ubah Target Tabungan
-        </button>
-      </div>
-    </div>
-
-    <!-- Grafik Perkembangan -->
-    <div class="glass rounded-3xl p-4 shadow-xl animate-fade-up">
-      <div class="flex items-center justify-between mb-2">
-        <h3 class="text-sm font-semibold text-white">Grafik Tabungan</h3>
-        <span class="text-[11px] text-slate-400">Otomatis tersimpan</span>
-      </div>
-      <div class="h-36">
-        <canvas id="saldoChart"></canvas>
-      </div>
-    </div>
-
-    <!-- Form Tambah Transaksi -->
-    <div class="glass rounded-3xl p-4 shadow-xl animate-fade-up space-y-3">
-      <h3 class="text-sm font-semibold text-white">Catat Transaksi</h3>
-      <input
-        type="text"
-        x-model="form.title"
-        placeholder="Keterangan (misal: Nabung harian)"
-        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/70 border border-white/10 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400"
-      />
-      <input
-        type="number"
-        x-model.number="form.amount"
-        placeholder="Nominal (Rp)"
-        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/70 border border-white/10 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400"
-      />
-      <div class="grid grid-cols-2 gap-2.5">
-        <button
-          @click="addTx('in')"
-          class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-sm transition active:scale-95"
-        >
-          + Pemasukan
-        </button>
-        <button
-          @click="addTx('out')"
-          class="py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm transition active:scale-95"
-        >
-          - Pengeluaran
-        </button>
-      </div>
-    </div>
-
-    <!-- Riwayat Transaksi -->
-    <div class="glass rounded-3xl p-4 shadow-xl animate-fade-up space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-semibold text-white">Riwayat Transaksi</h3>
-        <button
-          x-show="transactions.length > 0"
-          @click="resetAll()"
-          class="text-[11px] text-rose-400 hover:underline"
-        >
-          Hapus Semua
-        </button>
-      </div>
-
-      <template x-if="transactions.length === 0">
-        <p class="text-xs text-slate-400 text-center py-4">Belum ada catatan transaksi.</p>
-      </template>
-
-      <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
-        <template x-for="(tx, idx) in transactions" :key="tx.id">
-          <div class="flex items-center justify-between bg-slate-900/60 border border-white/5 rounded-2xl px-3.5 py-2.5">
-            <div>
-              <p class="text-sm font-medium text-white" x-text="tx.title"></p>
-              <p class="text-[11px] text-slate-400" x-text="tx.date"></p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span
-                class="text-sm font-bold"
-                :class="tx.type === 'in' ? 'text-emerald-400' : 'text-rose-400'"
-                x-text="(tx.type === 'in' ? '+' : '-') + formatRupiah(tx.amount)"
-              ></span>
-              <button @click="removeTx(idx)" class="text-slate-500 hover:text-rose-400 text-xs px-1" title="Hapus">✕</button>
-            </div>
-          </div>
-        </template>
-      </div>
-    </div>
-
-  </div>
-
-  <script>
-    let chartInstance = null;
-
-    function dragoApp() {
-      return {
-        userName: localStorage.getItem('drago_name') || 'Drago User',
-        profileImg: localStorage.getItem('drago_pp') || 'naga.jpg.jpeg',
-        target: Number(localStorage.getItem('drago_target')) || 1000000,
-        showSaldo: true,
-        transactions: JSON.parse(localStorage.getItem('drago_tx') || '[]'),
-        form: { title: '', amount: '' },
-
-        get totalSaldo() {
-          return this.transactions.reduce((acc, tx) => {
-            return tx.type === 'in' ? acc + Number(tx.amount) : acc - Number(tx.amount);
-          }, 0);
-        },
-
-        init() {
-          this.$nextTick(() => this.renderChart());
-        },
-
-        formatRupiah(num) {
-          return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
-        },
-
-        progressPercent() {
-          if (!this.target || this.target <= 0) return 0;
-          const pct = Math.round((Math.max(this.totalSaldo, 0) / this.target) * 100);
-          return isNaN(pct) ? 0 : pct;
-        },
-
-        save() {
-          localStorage.setItem('drago_tx', JSON.stringify(this.transactions));
-          localStorage.setItem('drago_target', this.target);
-          localStorage.setItem('drago_name', this.userName);
-          this.renderChart();
-        },
-
-        addTx(type) {
-          const amt = Number(this.form.amount);
-          if (!amt || amt <= 0) {
-            alert('Masukkan nominal yang benar!');
-            return;
-          }
-          const title = this.form.title.trim() || (type === 'in' ? 'Pemasukan' : 'Pengeluaran');
-          const date = new Date().toLocaleDateString('id-ID', {
-            day: '2-digit', month: 'short', year: 'numeric'
-          });
-          this.transactions.unshift({ id: Date.now(), title, amount: amt, type, date });
-          this.form.title = '';
-          this.form.amount = '';
-          this.save();
-        },
-
-        removeTx(index) {
-          this.transactions.splice(index, 1);
-          this.save();
-        },
-
-        resetAll() {
-          if (confirm('Hapus semua riwayat transaksi?')) {
-            this.transactions = [];
-            this.save();
-          }
-        },
-
-        setTarget() {
-          const input = prompt('Masukkan target tabungan baru (angka saja):', this.target);
-          const val = Number(input);
-          if (val > 0) {
-            this.target = val;
-            this.save();
-          }
-        },
-
-        editName() {
-          const input = prompt('Masukkan nama profil:', this.userName);
-          if (input && input.trim()) {
-            this.userName = input.trim();
-            this.save();
-          }
-        },
-
-        changePP(event) {
-          const file = event.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            this.profileImg = e.target.result;
-            localStorage.setItem('drago_pp', this.profileImg);
-          };
-          reader.readAsDataURL(file);
-        },
-
-        renderChart() {
-          const ctx = document.getElementById('saldoChart');
-          if (!ctx) return;
-
-          const ordered = [...this.transactions].reverse();
-          let running = 0;
-          const labels = ['Awal'];
-          const data = [0];
-
-          ordered.forEach((tx) => {
-            running += tx.type === 'in' ? Number(tx.amount) : -Number(tx.amount);
-            labels.push(tx.date);
-            data.push(running);
-          });
-
-          if (chartInstance) chartInstance.destroy();
-
-          chartInstance = new Chart(ctx, {
-            type: 'line',
-            data: {
-              labels,
-              datasets: [{
-                label: 'Saldo',
-                data,
-                borderColor: '#34d399',
-                backgroundColor: 'rgba(52, 211, 153, 0.15)',
-                borderWidth: 2.5,
-                tension: 0.35,
-                fill: true,
-                pointRadius: 3
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { display: false } },
-              scales: {
-                x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
-                y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } }
-              }
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: {
+                        gold: {
+                            300: '#ffe69a',
+                            400: '#f7c95c',
+                            500: '#e5a92f',
+                            600: '#b87d14',
+                        }
+                    }
+                }
             }
-          });
         }
-      };
-    }
-  </script>
+    </script>
+
+    <style>
+        body {
+            background-color: #07080a;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+        html:not(.dark) body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        /* Background bg.jpeg.jpeg Fullscreen + Animasi Halus */
+        .bg-wallpaper {
+            position: fixed;
+            inset: 0;
+            background-image: url("bg.jpeg.jpeg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -3;
+            animation: slowZoom 22s ease-in-out infinite alternate;
+        }
+        @keyframes slowZoom {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.08); }
+        }
+        .bg-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(7, 8, 10, 0.55) 0%, rgba(7, 8, 10, 0.78) 50%, rgba(7, 8, 10, 0.92) 100%);
+            z-index: -2;
+            transition: background 0.35s ease;
+        }
+        html:not(.dark) .bg-overlay {
+            background: linear-gradient(180deg, rgba(241, 245, 249, 0.80) 0%, rgba(241, 245, 249, 0.92) 100%);
+        }
+
+        /* Partikel Emas Melayang (Floating Gold Dust) */
+        .gold-particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .gold-particles span {
+            position: absolute;
+            bottom: -15px;
+            width: 4px;
+            height: 4px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, #ffe69a 0%, rgba(247, 201, 92, 0.1) 70%);
+            box-shadow: 0 0 10px 2px rgba(247, 201, 92, 0.55);
+            animation: floatUp linear infinite;
+            opacity: 0;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.6); opacity: 0; }
+            15% { opacity: 0.85; }
+            85% { opacity: 0.65; }
+            100% { transform: translateY(-105vh) translateX(22px) scale(1.1); opacity: 0; }
+        }
+
+        /* Animasi Sparkline Muncul-Hilang (Draw & Fade Loop) */
+        .sparkline-draw {
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+            animation: drawLineLoop 3.2s ease-in-out infinite;
+        }
+        @keyframes drawLineLoop {
+            0% { stroke-dashoffset: 100; opacity: 0.2; }
+            35% { stroke-dashoffset: 0; opacity: 1; }
+            75% { stroke-dashoffset: 0; opacity: 1; }
+            95%, 100% { stroke-dashoffset: 100; opacity: 0; }
+        }
+        .sparkline-dot {
+            animation: dotPulseLoop 3.2s ease-in-out infinite;
+        }
+        @keyframes dotPulseLoop {
+            0%, 28% { opacity: 0; transform: scale(0.4); }
+            40%, 75% { opacity: 1; transform: scale(1.15); }
+            95%, 100% { opacity: 0; transform: scale(0.4); }
+        }
+
+        /* Kartu Kaca dengan Border Emas Menyala (Gold Glow) */
+        .drago-glow-card {
+            background: rgba(14, 15, 20, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.2px solid rgba(247, 201, 92, 0.45);
+            box-shadow:
+                0 0 24px -6px rgba(247, 201, 92, 0.28),
+                0 14px 36px -12px rgba(0, 0, 0, 0.85),
+                inset 0 1px 0 rgba(255, 230, 154, 0.25);
+            transition: transform 0.22s ease, box-shadow 0.3s ease;
+        }
+        .drago-glow-card:active { transform: scale(0.985); }
+        html:not(.dark) .drago-glow-card {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1.2px solid rgba(229, 169, 47, 0.55);
+            box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Animasi Kilau Emas (Shimmer) */
+        .shimmer-card { position: relative; overflow: hidden; }
+        .shimmer-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -130%; width: 55%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 230, 154, 0.14), transparent);
+            transform: skewX(-22deg);
+            animation: shimmer 5.5s infinite;
+            pointer-events: none;
+        }
+        @keyframes shimmer {
+            0% { left: -130%; }
+            32% { left: 165%; }
+            100% { left: 165%; }
+        }
+
+        /* 1. Bingkai Emas Bernapas di Kartu */
+        @keyframes borderBreathe {
+            0%, 100% { box-shadow: 0 0 18px -6px rgba(247, 201, 92, 0.25), 0 14px 36px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 230, 154, 0.22); }
+            50% { box-shadow: 0 0 32px -2px rgba(255, 230, 154, 0.55), 0 14px 36px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 230, 154, 0.35); }
+        }
+        .drago-glow-card.shimmer-card {
+            animation: borderBreathe 4s ease-in-out infinite;
+        }
+
+        /* 2. Ikon Dompet Mengambang Halus */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .anim-float {
+            animation: gentleFloat 3.2s ease-in-out infinite;
+        }
+
+        /* 3. Lonceng Berayun Sesekali */
+        @keyframes bellSwing {
+            0%, 82%, 100% { transform: rotate(0deg); }
+            86% { transform: rotate(14deg); }
+            90% { transform: rotate(-12deg); }
+            94% { transform: rotate(8deg); }
+            98% { transform: rotate(-4deg); }
+        }
+        .anim-bell {
+            transform-origin: top center;
+            animation: bellSwing 4.5s ease-in-out infinite;
+        }
+
+        /* 4. Bingkai Emas PP Berputar Pelan */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .pp-ring-spin {
+            position: relative;
+        }
+        .pp-ring-spin::before {
+            content: '';
+            position: absolute;
+            inset: -2.5px;
+            border-radius: 9999px;
+            background: conic-gradient(from 0deg, #b87d14, #ffe69a, #e5a92f, transparent, #ffe69a);
+            animation: spinSlow 6s linear infinite;
+            z-index: -1;
+        }
+
+        /* Kotak Inset Pemasukan & Pengeluaran */
+        .inset-box {
+            background: rgba(8, 9, 12, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        html:not(.dark) .inset-box {
+            background: rgba(241, 245, 249, 0.85);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        /* Navbar Kaca Emas */
+        .drago-nav {
+            background: rgba(12, 13, 18, 0.82);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(247, 201, 92, 0.32);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), 0 0 18px -6px rgba(247, 201, 92, 0.25);
+        }
+        html:not(.dark) .drago-nav {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(229, 169, 47, 0.4);
+        }
+
+        /* Indikator Tab Aktif */
+        .nav-dot {
+            position: absolute;
+            top: -8px;
+            width: 18px;
+            height: 3px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #e5a92f, #ffe69a);
+            box-shadow: 0 0 10px #f7c95c;
+        }
+
+        /* Tombol Emas */
+        .gold-btn {
+            background: linear-gradient(135deg, #ffe394 0%, #e5a92f 55%, #b87d14 100%);
+            color: #0b0c10;
+            box-shadow: 0 0 22px -2px rgba(247, 201, 92, 0.65);
+        }
+
+        /* Animasi Denyut Tombol + */
+        .fab-pulse { animation: fabGlow 2.6s ease-in-out infinite; }
+        @keyframes fabGlow {
+            0%, 100% { box-shadow: 0 0 18px rgba(247, 201, 92, 0.55); transform: scale(1); }
+            50% { box-shadow: 0 0 32px rgba(255, 230, 154, 0.9); transform: scale(1.04); }
+        }
+
+        /* Animasi Muncul Berurutan */
+        @keyframes slideUpPop {
+            from { opacity: 0; transform: translateY(20px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .stagger-1 { animation: slideUpPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both; }
+        .stagger-2 { animation: slideUpPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
+        .stagger-3 { animation: slideUpPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.20s both; }
+        .stagger-4 { animation: slideUpPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both; }
+
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body x-data="dragoFinanceApp()" x-init="init()" class="min-h-screen pb-28">
+
+    <!-- Background bg.jpeg.jpeg + Partikel Emas -->
+    <div class="bg-wallpaper"></div>
+    <div class="bg-overlay"></div>
+    <div class="gold-particles">
+        <span style="left: 8%; animation-duration: 9s; animation-delay: 0s;"></span>
+        <span style="left: 20%; width: 3px; height: 3px; animation-duration: 12s; animation-delay: 2s;"></span>
+        <span style="left: 34%; animation-duration: 10s; animation-delay: 4s;"></span>
+        <span style="left: 48%; width: 5px; height: 5px; animation-duration: 14s; animation-delay: 1s;"></span>
+        <span style="left: 62%; animation-duration: 11s; animation-delay: 3s;"></span>
+        <span style="left: 74%; width: 3px; height: 3px; animation-duration: 9.5s; animation-delay: 5s;"></span>
+        <span style="left: 86%; animation-duration: 13s; animation-delay: 1.5s;"></span>
+        <span style="left: 94%; width: 3px; height: 3px; animation-duration: 10.5s; animation-delay: 4.5s;"></span>
+    </div>
+
+    <main class="relative z-10 max-w-md mx-auto px-4 pt-5">
+
+        <!-- Header -->
+        <header class="flex items-center justify-between mb-5 stagger-1">
+            <div @click="openProfileModal = true" class="flex items-center gap-3 cursor-pointer active:scale-95 transition">
+                <div class="w-12 h-12 rounded-full pp-ring-spin p-[2px] shadow-[0_0_16px_rgba(247,201,92,0.45)]">
+                    <img :src="profilePic" alt="Logo DragoFinance" class="w-full h-full rounded-full object-cover border border-black/40">
+                </div>
+                <div>
+                    <p class="text-[11px] text-slate-300/90 font-medium leading-tight">Selamat Datang,</p>
+                    <h1 class="text-lg font-extrabold tracking-tight flex items-center gap-1.5">
+                        <span x-text="profileName"></span> <span class="text-base">👑</span>
+                    </h1>
+                </div>
+            </div>
+            <button @click="activeTab = 'lainnya'" class="relative w-11 h-11 rounded-2xl drago-glow-card flex items-center justify-center text-gold-400 active:scale-90 transition">
+                <i data-lucide="bell" class="w-5 h-5 anim-bell"></i>
+                <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+            </button>
+        </header>
+
+        <!-- Flash Success -->
+        <div x-show="flashMsg" x-cloak x-transition.opacity
+             class="mb-4 px-4 py-3 rounded-2xl bg-emerald-500/20 backdrop-blur border border-emerald-400/40 text-emerald-300 text-xs font-bold flex items-center justify-between">
+            <span x-text="flashMsg"></span>
+            <button @click="flashMsg = ''">&times;</button>
+        </div>
+
+        <!-- ==================== TAB 1: BERANDA ==================== -->
+        <div x-show="activeTab === 'beranda'" x-cloak
+             x-transition:enter="transition ease-out duration-350"
+             x-transition:enter-start="opacity-0 translate-y-4 scale-[0.98]"
+             x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+             class="space-y-4">
+
+            <!-- 1. Kartu Total Tabungan (Count-Up + Border Breathe + Sparkline Dinamis) -->
+            <section class="drago-glow-card shimmer-card rounded-3xl p-5 stagger-1">
+                <div class="flex items-start justify-between relative z-10">
+                    <div class="flex items-center gap-3.5">
+                        <div class="p-3 rounded-2xl anim-float bg-gradient-to-br from-gold-400/30 to-gold-600/15 border border-gold-400/50 flex items-center justify-center text-gold-300 shadow-[0_0_15px_rgba(247,201,92,0.25)]">
+                            <i data-lucide="wallet" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <button @click="hideBalance = !hideBalance" class="flex items-center gap-1.5 text-xs text-slate-300 mb-0.5 active:opacity-70 transition">
+                                <span>Total Tabungan</span>
+                                <span x-show="!hideBalance"><i data-lucide="eye" class="w-3.5 h-3.5"></i></span>
+                                <span x-show="hideBalance" x-cloak><i data-lucide="eye-off" class="w-3.5 h-3.5"></i></span>
+                            </button>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight"
+                                x-text="hideBalance ? 'Rp ••••••••' : formatRp(displayBalance)">
+                            </h2>
+                        </div>
+                    </div>
+
+                    <!-- Mini Grafik Dinamis (Naik Hijau / Turun Merah + Animasi Muncul-Hilang) -->
+                    <div class="flex flex-col items-end gap-1.5">
+                        <svg width="64" height="24" viewBox="0 0 64 24" fill="none" class="overflow-visible">
+                            <template x-if="isNaik">
+                                <g>
+                                    <path class="sparkline-draw"
+                                          d="M2 20 L16 12 L28 16 L44 6 L54 9 L62 2"
+                                          stroke="#34d399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
+                                          style="filter: drop-shadow(0 0 6px rgba(52,211,153,0.85));"/>
+                                    <circle class="sparkline-dot" cx="62" cy="2" r="2.8" fill="#6ee7b7"
+                                            style="transform-origin: 62px 2px;"/>
+                                </g>
+                            </template>
+                            <template x-if="!isNaik">
+                                <g>
+                                    <path class="sparkline-draw"
+                                          d="M2 4 L16 11 L28 8 L44 17 L54 14 L62 21"
+                                          stroke="#fb7185" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
+                                          style="filter: drop-shadow(0 0 6px rgba(251,113,133,0.85));"/>
+                                    <circle class="sparkline-dot" cx="62" cy="21" r="2.8" fill="#fda4af"
+                                            style="transform-origin: 62px 21px;"/>
+                                </g>
+                            </template>
+                        </svg>
+
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border"
+                              :class="isNaik ? 'bg-emerald-500/20 border-emerald-400/35 text-emerald-300' : 'bg-rose-500/20 border-rose-400/35 text-rose-300'">
+                            <i x-show="isNaik" data-lucide="trending-up" class="w-3 h-3"></i>
+                            <i x-show="!isNaik" data-lucide="trending-down" class="w-3 h-3"></i>
+                            <span x-text="(persenTren > 0 ? '+' : '') + persenTren + '%'"></span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 2 Kotak Pemasukan & Pengeluaran -->
+                <div class="grid grid-cols-2 gap-3 mt-5 relative z-10">
+                    <div class="inset-box rounded-2xl p-3">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                                <i data-lucide="arrow-down" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                            </span>
+                            <p class="text-[11px] text-slate-300 font-medium">Pemasukan</p>
+                        </div>
+                        <p class="text-sm font-extrabold text-emerald-400 truncate" x-text="formatRp(totalIncome)"></p>
+                    </div>
+
+                    <div class="inset-box rounded-2xl p-3">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center">
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                            </span>
+                            <p class="text-[11px] text-slate-300 font-medium">Pengeluaran</p>
+                        </div>
+                        <p class="text-sm font-extrabold text-rose-400 truncate" x-text="formatRp(totalExpense)"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Tombol Aksi Cepat (Quick Actions) -->
+            <section class="grid grid-cols-4 gap-2.5 stagger-2">
+                <button @click="openQuickTx('income')" class="drago-glow-card rounded-2xl py-3 px-1 flex flex-col items-center gap-1.5 active:scale-90 transition">
+                    <span class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+                    </span>
+                    <span class="text-[10px] font-bold text-slate-200">Masuk</span>
+                </button>
+                <button @click="openQuickTx('expense')" class="drago-glow-card rounded-2xl py-3 px-1 flex flex-col items-center gap-1.5 active:scale-90 transition">
+                    <span class="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-400 flex items-center justify-center">
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </span>
+                    <span class="text-[10px] font-bold text-slate-200">Keluar</span>
+                </button>
+                <button @click="activeTab = 'target'" class="drago-glow-card rounded-2xl py-3 px-1 flex flex-col items-center gap-1.5 active:scale-90 transition">
+                    <span class="w-9 h-9 rounded-xl bg-gold-400/20 border border-gold-400/35 text-gold-300 flex items-center justify-center">
+                        <i data-lucide="target" class="w-4 h-4"></i>
+                    </span>
+                    <span class="text-[10px] font-bold text-slate-200">Target</span>
+                </button>
+                <button @click="activeTab = 'laporan'" class="drago-glow-card rounded-2xl py-3 px-1 flex flex-col items-center gap-1.5 active:scale-90 transition">
+                    <span class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-400 flex items-center justify-center">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    </span>
+                    <span class="text-[10px] font-bold text-slate-200">Laporan</span>
+                </button>
+            </section>
+
+            <!-- 3. Kartu Anggaran Bulanan -->
+            <section class="drago-glow-card shimmer-card rounded-3xl p-5 stagger-3">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="pie-chart" class="w-4 h-4 text-gold-400"></i>
+                        <h3 class="text-sm font-extrabold">Anggaran Bulanan</h3>
+                    </div>
+                    <button @click="activeTab = 'target'" class="text-[11px] font-bold text-gold-300 hover:underline">Lihat Detail &gt;</button>
+                </div>
+                <div class="flex items-center gap-5">
+                    <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                        <canvas id="budgetRing"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span class="text-lg font-extrabold" x-text="budgetPercent + '%'"></span>
+                            <span class="text-[9px] text-slate-400">Terpakai</span>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-xl font-extrabold" x-text="formatRp(totalExpense)"></p>
+                        <p class="text-xs text-slate-400 mb-3">Dari <span x-text="formatRp(budgetLimit)"></span></p>
+                        <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden">
+                            <div class="h-full rounded-full bg-gradient-to-r from-gold-600 via-gold-400 to-gold-300 transition-all duration-1000"
+                                 :style="'width: ' + budgetPercent + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Banner Insight / Status Budget -->
+            <section class="rounded-2xl p-3.5 flex items-center gap-3 stagger-3 border backdrop-blur"
+                     :class="isWaspada ? 'bg-rose-500/15 border-rose-400/40 text-rose-200' : 'bg-emerald-500/12 border-emerald-400/35 text-emerald-200'">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                     :class="isWaspada ? 'bg-rose-500/25 text-rose-300' : 'bg-emerald-500/25 text-emerald-300'">
+                    <i x-show="isWaspada" data-lucide="alert-triangle" class="w-4 h-4"></i>
+                    <i x-show="!isWaspada" data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <p class="text-[11px] leading-snug">
+                    <template x-if="isWaspada">
+                        <span><b>Perhatian!</b> Budget hampir habis. Sisa <b x-text="formatRp(sisaBudget)"></b> bulan ini.</span>
+                    </template>
+                    <template x-if="!isWaspada">
+                        <span><b>Aman!</b> Sisa budget kamu bulan ini masih <b x-text="formatRp(sisaBudget)"></b>.</span>
+                    </template>
+                </p>
+            </section>
+
+            <!-- 5. Kartu Transaksi Terakhir -->
+            <section class="drago-glow-card rounded-3xl p-5 stagger-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="receipt" class="w-4 h-4 text-gold-400"></i>
+                        <h3 class="text-sm font-extrabold">Transaksi Terakhir</h3>
+                    </div>
+                    <button @click="activeTab = 'laporan'" class="text-[11px] font-bold text-gold-300 hover:underline">Laporan &gt;</button>
+                </div>
+                <div class="space-y-1">
+                    <template x-for="tx in transactions.slice(0, 4)" :key="tx.id">
+                        <div class="flex items-center justify-between py-2.5 border-b border-white/10 last:border-0">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl flex items-center justify-center"
+                                     :class="tx.type === 'income' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'">
+                                    <i x-show="tx.type === 'income'" data-lucide="arrow-down-left" class="w-5 h-5"></i>
+                                    <i x-show="tx.type === 'expense'" data-lucide="arrow-up-right" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold leading-tight" x-text="tx.category"></p>
+                                    <p class="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
+                                        <i data-lucide="calendar" class="w-3 h-3"></i>
+                                        <span x-text="formatDate(tx.transaction_date)"></span>
+                                    </p>
+                                </div>
+                            </div>
+                            <p class="text-sm font-extrabold"
+                               :class="tx.type === 'income' ? 'text-emerald-400' : 'text-rose-400'"
+                               x-text="(tx.type === 'income' ? '+' : '-') + formatRp(tx.amount)">
+                            </p>
+                        </div>
+                    </template>
+                    <p x-show="transactions.length === 0" class="text-xs text-slate-400 text-center py-4">
+                        Belum ada transaksi. Tekan tombol <b>+</b> di bawah.
+                    </p>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== TAB 2: MULTI-TARGET ==================== -->
+        <div x-show="activeTab === 'target'" x-cloak
+             x-transition:enter="transition ease-out duration-350"
+             x-transition:enter-start="opacity-0 translate-x-6"
+             x-transition:enter-end="opacity-100 translate-x-0"
+             class="space-y-4">
+
+            <div class="flex items-center justify-between px-1 stagger-1">
+                <div>
+                    <h3 class="text-base font-extrabold">Target Tabungan</h3>
+                    <p class="text-[11px] text-slate-300">Kelola impian lengkap dengan foto &amp; deskripsi.</p>
+                </div>
+                <button @click="openAddTarget()"
+                        class="px-3.5 py-2 rounded-xl gold-btn text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition">
+                    <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i> Tambah
+                </button>
+            </div>
+
+            <div class="space-y-3 stagger-2">
+                <template x-for="t in targets" :key="t.id">
+                    <div class="drago-glow-card rounded-3xl overflow-hidden">
+                        <div class="relative h-32 w-full bg-slate-900">
+                            <img :src="t.photo || 'naga.jpg.jpeg'" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#0b0c10] via-black/30 to-transparent"></div>
+                            <div class="absolute top-3 right-3 flex gap-1.5">
+                                <button @click="openEditTarget(t)" class="p-1.5 rounded-lg bg-black/60 backdrop-blur text-gold-400 active:scale-90 transition">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button @click="deleteTarget(t.id)" class="p-1.5 rounded-lg bg-black/60 backdrop-blur text-rose-400 active:scale-90 transition">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                            <div class="absolute bottom-2.5 left-4 right-4 flex items-end justify-between">
+                                <h4 class="text-sm font-extrabold text-white drop-shadow" x-text="t.name"></h4>
+                                <span class="px-2 py-0.5 rounded-full bg-gold-400/20 border border-gold-400/40 text-gold-300 text-[10px] font-extrabold"
+                                      x-text="calcPercent(t.amount) + '%'"></span>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <p class="text-[11px] text-slate-300 mb-3" x-text="t.desc || 'Belum ada deskripsi target.'"></p>
+                            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden mb-2">
+                                <div class="h-full rounded-full bg-gradient-to-r from-gold-600 to-gold-300 transition-all duration-700"
+                                     :style="'width: ' + calcPercent(t.amount) + '%'"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span class="text-slate-400">Terkumpul: <b class="text-white" x-text="formatRp(Math.max(0, totalBalance))"></b></span>
+                                <span class="text-gold-400 font-bold" x-text="'Target: ' + formatRp(t.amount)"></span>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 3: LAPORAN ==================== -->
+        <div x-show="activeTab === 'laporan'" x-cloak
+             x-transition:enter="transition ease-out duration-350"
+             x-transition:enter-start="opacity-0 translate-x-6"
+             x-transition:enter-end="opacity-100 translate-x-0"
+             class="space-y-4">
+            <section class="drago-glow-card rounded-3xl p-5 stagger-1">
+                <h3 class="text-base font-extrabold mb-1">Laporan Keuangan</h3>
+                <p class="text-[11px] text-slate-400 mb-4">Analisis keuangan dengan grafik interaktif.</p>
+                <div class="grid grid-cols-4 gap-2 p-1 rounded-xl bg-black/40 border border-white/10 mb-5">
+                    <template x-for="r in ['1B', '3B', '6B', '1T']" :key="r">
+                        <button @click="reportRange = r"
+                                :class="reportRange === r ? 'gold-btn font-extrabold scale-105' : 'text-slate-400'"
+                                class="py-1.5 rounded-lg text-xs transition-all duration-200" x-text="r"></button>
+                    </template>
+                </div>
+                <div class="h-48 w-full">
+                    <canvas id="reportBarChart"></canvas>
+                </div>
+            </section>
+
+            <section class="drago-glow-card rounded-3xl p-5 stagger-2">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold">Semua Mutasi</h3>
+                    <div class="flex gap-1.5">
+                        <button @click="filterType = 'all'" :class="filterType === 'all' ? 'bg-gold-400 text-black' : 'bg-white/5 text-slate-400'" class="px-2.5 py-1 rounded-lg text-[10px] font-bold">Semua</button>
+                        <button @click="filterType = 'income'" :class="filterType === 'income' ? 'bg-emerald-500 text-white' : 'bg-white/5 text-slate-400'" class="px-2.5 py-1 rounded-lg text-[10px] font-bold">Masuk</button>
+                        <button @click="filterType = 'expense'" :class="filterType === 'expense' ? 'bg-rose-500 text-white' : 'bg-white/5 text-slate-400'" class="px-2.5 py-1 rounded-lg text-[10px] font-bold">Keluar</button>
+                    </div>
+                </div>
+                <div class="space-y-2.5">
+                    <template x-for="tx in filteredTransactions" :key="tx.id">
+                        <div class="flex items-center justify-between py-2 border-b border-white/10 last:border-0">
+                            <div>
+                                <p class="text-xs font-bold" x-text="tx.category"></p>
+                                <p class="text-[10px] text-slate-400" x-text="(tx.note ? tx.note + ' • ' : '') + formatDate(tx.transaction_date)"></p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <p class="text-xs font-extrabold"
+                                   :class="tx.type === 'income' ? 'text-emerald-400' : 'text-rose-400'"
+                                   x-text="(tx.type === 'income' ? '+' : '-') + formatRp(tx.amount)"></p>
+                                <button @click="deleteTransaction(tx.id)" class="p-1 text-slate-400 hover:text-rose-400">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                    <p x-show="filteredTransactions.length === 0" class="text-xs text-slate-400 text-center py-4">Belum ada data mutasi.</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== TAB 4: LAINNYA ==================== -->
+        <div x-show="activeTab === 'lainnya'" x-cloak
+             x-transition:enter="transition ease-out duration-350"
+             x-transition:enter-start="opacity-0 translate-y-4"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             class="space-y-3">
+            <section class="drago-glow-card rounded-3xl p-5 space-y-3 stagger-1">
+                <h3 class="text-base font-extrabold mb-2">Fitur Lainnya</h3>
+                <button @click="openProfileModal = true" class="w-full p-3.5 rounded-2xl inset-box flex items-center justify-between text-left active:scale-[0.98] transition">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-gold-400/15 text-gold-400 flex items-center justify-center"><i data-lucide="user-cog" class="w-5 h-5"></i></div>
+                        <div>
+                            <p class="text-xs font-bold">Edit Profil &amp; Foto</p>
+                            <p class="text-[11px] text-slate-400" x-text="profileName"></p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold gold-btn">Edit</span>
+                </button>
+                <button @click="toggleTheme()" class="w-full p-3.5 rounded-2xl inset-box flex items-center justify-between text-left active:scale-[0.98] transition">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-gold-400/15 text-gold-400 flex items-center justify-center">
+                            <i x-show="darkMode" data-lucide="moon" class="w-5 h-5"></i>
+                            <i x-show="!darkMode" data-lucide="sun" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold">Mode Gelap &amp; Terang</p>
+                            <p class="text-[11px] text-slate-400" x-text="darkMode ? 'Aktif: Mode Gelap' : 'Aktif: Mode Terang'"></p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold gold-btn">Ubah</span>
+                </button>
+                <button @click="editBudgetLimit()" class="w-full p-3.5 rounded-2xl inset-box flex items-center justify-between text-left active:scale-[0.98] transition">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-gold-400/15 text-gold-400 flex items-center justify-center"><i data-lucide="sliders" class="w-5 h-5"></i></div>
+                        <div>
+                            <p class="text-xs font-bold">Batas Anggaran Bulanan</p>
+                            <p class="text-[11px] text-slate-400" x-text="formatRp(budgetLimit)"></p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold gold-btn">Atur</span>
+                </button>
+            </section>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation dengan Indikator Cahaya Emas -->
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-40">
+        <div class="drago-nav rounded-3xl px-5 py-2.5 flex items-center justify-between">
+            <button @click="activeTab = 'beranda'" :class="activeTab === 'beranda' ? 'text-gold-400' : 'text-slate-400'" class="relative flex flex-col items-center gap-1 transition active:scale-90">
+                <span x-show="activeTab === 'beranda'" class="nav-dot"></span>
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">Beranda</span>
+            </button>
+            <button @click="activeTab = 'target'" :class="activeTab === 'target' ? 'text-gold-400' : 'text-slate-400'" class="relative flex flex-col items-center gap-1 transition active:scale-90">
+                <span x-show="activeTab === 'target'" class="nav-dot"></span>
+                <i data-lucide="target" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">Target</span>
+            </button>
+
+            <button @click="openQuickTx('income')" class="-mt-9 p-3.5 rounded-full gold-btn fab-pulse flex items-center justify-center active:scale-90 transition-transform">
+                <i data-lucide="plus" class="w-7 h-7 stroke-[2.6]"></i>
+            </button>
+
+            <button @click="activeTab = 'laporan'" :class="activeTab === 'laporan' ? 'text-gold-400' : 'text-slate-400'" class="relative flex flex-col items-center gap-1 transition active:scale-90">
+                <span x-show="activeTab === 'laporan'" class="nav-dot"></span>
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">Laporan</span>
+            </button>
+            <button @click="activeTab = 'lainnya'" :class="activeTab === 'lainnya' ? 'text-gold-400' : 'text-slate-400'" class="relative flex flex-col items-center gap-1 transition active:scale-90">
+                <span x-show="activeTab === 'lainnya'" class="nav-dot"></span>
+                <i data-lucide="settings" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">Lainnya</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Modal Tambah Transaksi -->
+    <div x-show="openModal" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+        <div x-show="openModal" x-transition.opacity @click="openModal = false" class="fixed inset-0 bg-black/75 backdrop-blur-sm"></div>
+        <div x-show="openModal" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-y-full opacity-0" x-transition:enter-end="translate-y-0 opacity-100"
+             class="relative z-10 w-full max-w-md bg-[#0f1116] border-t sm:border border-gold-400/40 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-base font-extrabold text-white">Tambah Transaksi</h3>
+                <button @click="openModal = false" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form @submit.prevent="submitTransaction()" class="space-y-4">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" @click="txType = 'income'" :class="txType === 'income' ? 'gold-btn' : 'bg-white/5 text-slate-400'" class="py-2.5 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="arrow-up" class="w-4 h-4"></i> Pemasukan
+                    </button>
+                    <button type="button" @click="txType = 'expense'" :class="txType === 'expense' ? 'bg-rose-500 text-white' : 'bg-white/5 text-slate-400'" class="py-2.5 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="arrow-down" class="w-4 h-4"></i> Pengeluaran
+                    </button>
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Jumlah Nominal (Rp)</label>
+                    <input type="number" x-model="formTx.amount" required min="1" placeholder="Rp 0" class="w-full px-4 py-3 rounded-2xl bg-black/50 border border-white/10 text-white text-base font-bold focus:outline-none focus:border-gold-400">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Kategori</label>
+                    <input type="text" x-model="formTx.category" required placeholder="Makan, Gaji, Transport..." class="w-full px-4 py-3 rounded-2xl bg-black/50 border border-white/10 text-white text-sm focus:outline-none focus:border-gold-400">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Tanggal</label>
+                        <input type="date" x-model="formTx.transaction_date" required class="w-full px-3 py-2.5 rounded-2xl bg-black/50 border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Catatan</label>
+                        <input type="text" x-model="formTx.note" placeholder="Opsional" class="w-full px-3 py-2.5 rounded-2xl bg-black/50 border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-2xl gold-btn text-sm font-extrabold active:scale-[0.97] transition">Simpan Transaksi</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Edit Profil & Ganti PP -->
+    <div x-show="openProfileModal" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+        <div x-show="openProfileModal" x-transition.opacity @click="openProfileModal = false" class="fixed inset-0 bg-black/75 backdrop-blur-sm"></div>
+        <div x-show="openProfileModal" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-y-full opacity-0" x-transition:enter-end="translate-y-0 opacity-100"
+             class="relative z-10 w-full max-w-md bg-[#0f1116] border-t sm:border border-gold-400/40 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-base font-extrabold text-white">Edit Profil</h3>
+                <button @click="openProfileModal = false" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="flex flex-col items-center mb-5">
+                <div class="w-24 h-24 rounded-full p-[3px] bg-gradient-to-tr from-gold-600 via-gold-300 to-gold-500 mb-3">
+                    <img :src="profilePic" class="w-full h-full rounded-full object-cover">
+                </div>
+                <label class="cursor-pointer px-4 py-2 rounded-xl bg-gold-400/15 border border-gold-400/30 text-gold-400 text-xs font-bold active:scale-95 transition">
+                    Ganti Foto Profil (PP)
+                    <input type="file" accept="image/*" @change="changeProfilePic($event)" class="hidden">
+                </label>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Nama Panggilan</label>
+                    <input type="text" x-model="profileName" class="w-full px-4 py-3 rounded-2xl bg-black/50 border border-white/10 text-white text-sm font-bold focus:outline-none focus:border-gold-400">
+                </div>
+                <button @click="saveProfile()" class="w-full py-3.5 rounded-2xl gold-btn text-sm font-extrabold active:scale-[0.98] transition">Simpan Profil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah / Edit Target -->
+    <div x-show="openTargetModal" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+        <div x-show="openTargetModal" x-transition.opacity @click="openTargetModal = false" class="fixed inset-0 bg-black/75 backdrop-blur-sm"></div>
+        <div x-show="openTargetModal" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-y-full opacity-0" x-transition:enter-end="translate-y-0 opacity-100"
+             class="relative z-10 w-full max-w-md max-h-[90vh] overflow-y-auto bg-[#0f1116] border-t sm:border border-gold-400/40 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-extrabold text-white" x-text="editingTargetId ? 'Edit Target' : 'Tambah Target Baru'"></h3>
+                <button @click="openTargetModal = false" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1.5">Foto Target</label>
+                    <div class="relative h-32 w-full rounded-2xl overflow-hidden bg-black/50 border border-dashed border-gold-400/40 flex items-center justify-center">
+                        <img x-show="formTarget.photo" :src="formTarget.photo" class="w-full h-full object-cover">
+                        <div x-show="!formTarget.photo" class="text-center text-slate-400">
+                            <i data-lucide="image-plus" class="w-7 h-7 mx-auto mb-1 text-gold-400"></i>
+                            <p class="text-[11px]">Ketuk untuk pilih foto</p>
+                        </div>
+                        <input type="file" accept="image/*" @change="changeTargetPhoto($event)" class="absolute inset-0 opacity-0 cursor-pointer">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Nama Target</label>
+                    <input type="text" x-model="formTarget.name" placeholder="Contoh: Beli Laptop / Liburan" class="w-full px-4 py-3 rounded-2xl bg-black/50 border border-white/10 text-white text-sm font-bold focus:outline-none focus:border-gold-400">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Nominal Target (Rp)</label>
+                    <input type="number" x-model="formTarget.amount" min="1" placeholder="Contoh: 5000000" class="w-full px-4 py-3 rounded-2xl bg-black/50 border border-white/10 text-white text-base font-bold focus:outline-none focus:border-gold-400">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Deskripsi Singkat</label>
+                    <textarea x-model="formTarget.desc" rows="2" placeholder="Ceritakan sedikit tentang target ini..." class="w-full px-4 py-3 rounded-2xl bg-black/50 border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400"></textarea>
+                </div>
+                <button @click="saveTarget()" class="w-full py-3.5 rounded-2xl gold-btn text-sm font-extrabold active:scale-[0.98] transition" x-text="editingTargetId ? 'Simpan Perubahan' : 'Tambahkan Target'"></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let budgetChartInstance = null;
+        let reportChartInstance = null;
+
+        function dragoFinanceApp() {
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            return {
+                activeTab: 'beranda',
+                openModal: false,
+                openProfileModal: false,
+                openTargetModal: false,
+                txType: 'income',
+                hideBalance: false,
+                reportRange: '1B',
+                darkMode: true,
+                filterType: 'all',
+                flashMsg: '',
+
+                // Data Profil
+                profileName: localStorage.getItem('drago_name') || 'fadli',
+                profilePic: localStorage.getItem('drago_pic') || 'naga.jpg.jpeg',
+
+                // Transaksi & Budget (localStorage)
+                transactions: JSON.parse(localStorage.getItem('drago_transactions') || '[]'),
+                budgetLimit: parseInt(localStorage.getItem('drago_budget_limit')) || 5000000,
+                displayBalance: 0,
+
+                formTx: {
+                    amount: '',
+                    category: '',
+                    transaction_date: todayStr,
+                    note: ''
+                },
+
+                // Daftar Multi-Target
+                targets: JSON.parse(localStorage.getItem('drago_targets') || 'null') || [
+                    {
+                        id: 1,
+                        name: 'Liburan ke Bali 🌴',
+                        amount: 5000000,
+                        desc: 'Tabungan tiket, hotel, dan jalan-jalan.',
+                        photo: 'naga.jpg.jpeg'
+                    }
+                ],
+
+                editingTargetId: null,
+                formTarget: { name: '', amount: '', desc: '', photo: '' },
+
+                get totalIncome() {
+                    return this.transactions
+                        .filter(t => t.type === 'income')
+                        .reduce((sum, t) => sum + (parseInt(t.amount) || 0), 0);
+                },
+                get totalExpense() {
+                    return this.transactions
+                        .filter(t => t.type === 'expense')
+                        .reduce((sum, t) => sum + (parseInt(t.amount) || 0), 0);
+                },
+                get totalBalance() {
+                    return this.totalIncome - this.totalExpense;
+                },
+                get isNaik() {
+                    return this.totalIncome >= this.totalExpense;
+                },
+                get persenTren() {
+                    if (this.totalIncome > 0) {
+                        return Math.round(((this.totalIncome - this.totalExpense) / this.totalIncome) * 100);
+                    }
+                    return this.totalExpense > 0 ? -100 : 0;
+                },
+                get budgetPercent() {
+                    if (!this.budgetLimit || this.budgetLimit <= 0) return 0;
+                    return Math.min(100, Math.round((this.totalExpense / this.budgetLimit) * 100));
+                },
+                get sisaBudget() {
+                    return Math.max(0, this.budgetLimit - this.totalExpense);
+                },
+                get isWaspada() {
+                    return this.budgetPercent >= 80;
+                },
+                get filteredTransactions() {
+                    if (this.filterType === 'all') return this.transactions;
+                    return this.transactions.filter(t => t.type === this.filterType);
+                },
+
+                init() {
+                    this.animateBalance();
+                    this.$watch('activeTab', () => {
+                        this.$nextTick(() => {
+                            lucide.createIcons();
+                            this.renderCharts();
+                        });
+                    });
+                    this.$nextTick(() => {
+                        lucide.createIcons();
+                        this.renderCharts();
+                    });
+                },
+
+                showFlash(msg) {
+                    this.flashMsg = msg;
+                    setTimeout(() => { this.flashMsg = ''; }, 3000);
+                },
+
+                animateBalance() {
+                    const target = this.totalBalance;
+                    const duration = 800;
+                    const startVal = this.displayBalance;
+                    const start = performance.now();
+                    const step = (now) => {
+                        const progress = Math.min((now - start) / duration, 1);
+                        const ease = 1 - Math.pow(1 - progress, 3);
+                        this.displayBalance = Math.round(startVal + (target - startVal) * ease);
+                        if (progress < 1) requestAnimationFrame(step);
+                    };
+                    requestAnimationFrame(step);
+                },
+
+                openQuickTx(type) {
+                    this.txType = type;
+                    this.formTx = {
+                        amount: '',
+                        category: '',
+                        transaction_date: new Date().toISOString().split('T')[0],
+                        note: ''
+                    };
+                    this.openModal = true;
+                    setTimeout(() => lucide.createIcons(), 30);
+                },
+
+                submitTransaction() {
+                    const amt = parseInt(this.formTx.amount);
+                    if (!amt || amt <= 0 || !this.formTx.category.trim()) return;
+
+                    this.transactions.unshift({
+                        id: Date.now(),
+                        type: this.txType,
+                        amount: amt,
+                        category: this.formTx.category.trim(),
+                        transaction_date: this.formTx.transaction_date || new Date().toISOString().split('T')[0],
+                        note: this.formTx.note.trim()
+                    });
+
+                    localStorage.setItem('drago_transactions', JSON.stringify(this.transactions));
+                    this.openModal = false;
+                    this.animateBalance();
+                    this.renderCharts();
+                    this.showFlash('Transaksi berhasil disimpan!');
+                    this.$nextTick(() => lucide.createIcons());
+                },
+
+                deleteTransaction(id) {
+                    if (!confirm('Hapus transaksi ini?')) return;
+                    this.transactions = this.transactions.filter(t => t.id !== id);
+                    localStorage.setItem('drago_transactions', JSON.stringify(this.transactions));
+                    this.animateBalance();
+                    this.renderCharts();
+                    this.showFlash('Transaksi dihapus.');
+                },
+
+                calcPercent(targetAmount) {
+                    const amt = parseInt(targetAmount) || 1;
+                    return Math.min(100, Math.round((Math.max(0, this.totalBalance) / amt) * 100));
+                },
+
+                toggleTheme() {
+                    this.darkMode = !this.darkMode;
+                    document.documentElement.classList.toggle('dark', this.darkMode);
+                },
+
+                editBudgetLimit() {
+                    const input = prompt('Masukkan batas anggaran bulanan (Rp):', this.budgetLimit);
+                    const val = parseInt(input);
+                    if (val > 0) {
+                        this.budgetLimit = val;
+                        localStorage.setItem('drago_budget_limit', val);
+                        this.renderCharts();
+                        this.showFlash('Batas anggaran diperbarui!');
+                    }
+                },
+
+                changeProfilePic(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.profilePic = e.target.result;
+                        localStorage.setItem('drago_pic', e.target.result);
+                    };
+                    reader.readAsDataURL(file);
+                },
+
+                saveProfile() {
+                    localStorage.setItem('drago_name', this.profileName);
+                    this.openProfileModal = false;
+                    this.showFlash('Profil diperbarui!');
+                },
+
+                openAddTarget() {
+                    this.editingTargetId = null;
+                    this.formTarget = { name: '', amount: '', desc: '', photo: '' };
+                    this.openTargetModal = true;
+                    setTimeout(() => lucide.createIcons(), 30);
+                },
+
+                openEditTarget(t) {
+                    this.editingTargetId = t.id;
+                    this.formTarget = { ...t };
+                    this.openTargetModal = true;
+                    setTimeout(() => lucide.createIcons(), 30);
+                },
+
+                changeTargetPhoto(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (e) => { this.formTarget.photo = e.target.result; };
+                    reader.readAsDataURL(file);
+                },
+
+                saveTarget() {
+                    if (!this.formTarget.name || !this.formTarget.amount) return;
+                    const payload = {
+                        id: this.editingTargetId || Date.now(),
+                        name: this.formTarget.name,
+                        amount: parseInt(this.formTarget.amount) || 1,
+                        desc: this.formTarget.desc || '',
+                        photo: this.formTarget.photo || 'naga.jpg.jpeg'
+                    };
+                    if (this.editingTargetId) {
+                        const idx = this.targets.findIndex(t => t.id === this.editingTargetId);
+                        if (idx !== -1) this.targets[idx] = payload;
+                    } else {
+                        this.targets.unshift(payload);
+                    }
+                    localStorage.setItem('drago_targets', JSON.stringify(this.targets));
+                    this.openTargetModal = false;
+                    this.showFlash('Target tersimpan!');
+                    setTimeout(() => lucide.createIcons(), 30);
+                },
+
+                deleteTarget(id) {
+                    if (!confirm('Hapus target ini?')) return;
+                    this.targets = this.targets.filter(t => t.id !== id);
+                    localStorage.setItem('drago_targets', JSON.stringify(this.targets));
+                },
+
+                formatRp(angka) {
+                    const num = Number(angka || 0);
+                    return (num < 0 ? '-Rp ' : 'Rp ') + Math.abs(num).toLocaleString('id-ID');
+                },
+
+                formatDate(dateStr) {
+                    if (!dateStr) return '-';
+                    const d = new Date(dateStr);
+                    if (isNaN(d)) return dateStr;
+                    return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                },
+
+                renderCharts() {
+                    const ringEl = document.getElementById('budgetRing');
+                    if (ringEl) {
+                        if (budgetChartInstance) budgetChartInstance.destroy();
+                        const pct = this.budgetPercent;
+                        budgetChartInstance = new Chart(ringEl.getContext('2d'), {
+                            type: 'doughnut',
+                            data: {
+                                datasets: [{
+                                    data: [pct, Math.max(0, 100 - pct)],
+                                    backgroundColor: ['#f7c95c', 'rgba(255,255,255,0.08)'],
+                                    borderWidth: 0,
+                                    borderRadius: 6
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                cutout: '76%',
+                                animation: { animateRotate: true, duration: 900 },
+                                plugins: { legend: { display: false }, tooltip: { enabled: false } }
+                            }
+                        });
+                    }
+
+                    const barEl = document.getElementById('reportBarChart');
+                    if (barEl) {
+                        if (reportChartInstance) reportChartInstance.destroy();
+                        const inc = this.totalIncome;
+                        const exp = this.totalExpense;
+                        reportChartInstance = new Chart(barEl.getContext('2d'), {
+                            type: 'bar',
+                            data: {
+                                labels: ['Mg 1', 'Mg 2', 'Mg 3', 'Mg 4'],
+                                datasets: [
+                                    { label: 'Pemasukan', data: [inc * 0.2, inc * 0.3, inc * 0.15, inc * 0.35], backgroundColor: '#f7c95c', borderRadius: 6, barThickness: 12 },
+                                    { label: 'Pengeluaran', data: [exp * 0.25, exp * 0.2, exp * 0.3, exp * 0.25], backgroundColor: '#3b82f6', borderRadius: 6, barThickness: 12 }
+                                ]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                animation: { duration: 700, easing: 'easeOutQuart' },
+                                plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 } } } },
+                                scales: { x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } }, y: { display: false } }
+                            }
+                        });
+                    }
+                }
+            };
+        }
+    </script>
 </body>
 </html>
