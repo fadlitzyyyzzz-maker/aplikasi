@@ -6,6 +6,9 @@
     <meta name="theme-color" content="#07080a">
     <title>DragoFinance — Control Your Money, Build Your Empire</title>
 
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1108,6 +1111,13 @@
                     }
                 }
             };
+        }
+    </script>
+
+    <!-- Daftarkan Service Worker agar bisa diinstal sebagai aplikasi -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
         }
     </script>
 </body>
