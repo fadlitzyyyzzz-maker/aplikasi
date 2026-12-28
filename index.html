@@ -1,1 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>DragoFinance</title>
 
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Alpine.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      background: linear-gradient(rgba(10, 15, 30, 0.78), rgba(10, 15, 30, 0.90)),
+                  url('bg.jpeg.jpeg') center/cover no-repeat fixed;
+      min-height: 100vh;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .glass {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.5s ease-out forwards;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="pb-16">
+
+  <div x-data="dragoApp()" x-init="init()" class="max-w-md mx-auto px-4 pt-6 space-y-5">
+
+    <!-- Header Profil -->
+    <div class="flex items-center justify-between animate-fade-up">
+      <div class="flex items-center gap-3">
+        <img
+          :src="profileImg"
+          alt="Profil"
+          class="w-12 h-12 rounded-full object-cover border-2 border-emerald-400 shadow-lg animate-float cursor-pointer"
+          @click="$refs.ppInput.click()"
+          title="Ketuk untuk ganti foto"
+        />
+        <input type="file" x-ref="ppInput" accept="image/*" class="hidden" @change="changePP($event)" />
+        <div>
+          <p class="text-xs text-slate-300">Selamat datang,</p>
+          <h1 class="text-lg font-bold tracking-wide text-white" x-text="userName"></h1>
+        </div>
+      </div>
+      <button
+        @click="editName()"
+        class="glass px-3 py-1.5 rounded-full text-xs text-slate-200 hover:bg-white/10 transition"
+      >
+        Edit Nama
+      </button>
+    </div>
+
+    <!-- Kartu Total Tabungan -->
+    <div class="glass rounded-3xl p-5 shadow-2xl animate-fade-up relative overflow-hidden">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">Total Tabungan</span>
+        <button @click="showSaldo = !showSaldo" class="p-1.5 rounded-full hover:bg-white/10 transition" aria-label="Toggle Saldo">
+          <!-- Ikon Mata Terbuka -->
+          <svg x-show="showSaldo" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <!-- Ikon Mata Tertutup -->
+          <svg x-show="!showSaldo" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18" />
+          </svg>
+        </button>
+      </div>
+
+      <h2 class="text-3xl font-extrabold tracking-tight text-white mb-4">
+        <span x-show="showSaldo" x-text="formatRupiah(totalSaldo)"></span>
+        <span x-show="!showSaldo">Rp ••••••••</span>
+      </h2>
+
+      <!-- Progress Target -->
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs text-slate-300">
+          <span>Target: <strong class="text-white" x-text="showSaldo ? formatRupiah(target) : 'Rp ••••••'"></strong></span>
+          <span class="text-emerald-400 font-semibold" x-text="progressPercent() + '%'"></span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+          <div
+            class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full transition-all duration-500"
+            :style="'width: ' + Math.min(progressPercent(), 100) + '%'"
+          ></div>
+        </div>
+        <button @click="setTarget()" class="text-[11px] text-cyan-300 hover:underline pt-1">
+          Ubah Target Tabungan
+        </button>
+      </div>
+    </div>
+
+    <!-- Grafik Perkembangan -->
+    <div class="glass rounded-3xl p-4 shadow-xl animate-fade-up">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-semibold text-white">Grafik Tabungan</h3>
+        <span class="text-[11px] text-slate-400">Otomatis tersimpan</span>
+      </div>
+      <div class="h-36">
+        <canvas id="saldoChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Form Tambah Transaksi -->
+    <div class="glass rounded-3xl p-4 shadow-xl animate-fade-up space-y-3">
+      <h3 class="text-sm font-semibold text-white">Catat Transaksi</h3>
+      <input
+        type="text"
+        x-model="form.title"
+        placeholder="Keterangan (misal: Nabung harian)"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/70 border border-white/10 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400"
+      />
+      <input
+        type="number"
+        x-model.number="form.amount"
+        placeholder="Nominal (Rp)"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/70 border border-white/10 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400"
+      />
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          @click="addTx('in')"
+          class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-sm transition active:scale-95"
+        >
+          + Pemasukan
+        </button>
+        <button
+          @click="addTx('out')"
+          class="py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm transition active:scale-95"
+        >
+          - Pengeluaran
+        </button>
+      </div>
+    </div>
+
+    <!-- Riwayat Transaksi -->
+    <div class="glass rounded-3xl p-4 shadow-xl animate-fade-up space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-white">Riwayat Transaksi</h3>
+        <button
+          x-show="transactions.length > 0"
+          @click="resetAll()"
+          class="text-[11px] text-rose-400 hover:underline"
+        >
+          Hapus Semua
+        </button>
+      </div>
+
+      <template x-if="transactions.length === 0">
+        <p class="text-xs text-slate-400 text-center py-4">Belum ada catatan transaksi.</p>
+      </template>
+
+      <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+        <template x-for="(tx, idx) in transactions" :key="tx.id">
+          <div class="flex items-center justify-between bg-slate-900/60 border border-white/5 rounded-2xl px-3.5 py-2.5">
+            <div>
+              <p class="text-sm font-medium text-white" x-text="tx.title"></p>
+              <p class="text-[11px] text-slate-400" x-text="tx.date"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span
+                class="text-sm font-bold"
+                :class="tx.type === 'in' ? 'text-emerald-400' : 'text-rose-400'"
+                x-text="(tx.type === 'in' ? '+' : '-') + formatRupiah(tx.amount)"
+              ></span>
+              <button @click="removeTx(idx)" class="text-slate-500 hover:text-rose-400 text-xs px-1" title="Hapus">✕</button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let chartInstance = null;
+
+    function dragoApp() {
+      return {
+        userName: localStorage.getItem('drago_name') || 'Drago User',
+        profileImg: localStorage.getItem('drago_pp') || 'naga.jpg.jpeg',
+        target: Number(localStorage.getItem('drago_target')) || 1000000,
+        showSaldo: true,
+        transactions: JSON.parse(localStorage.getItem('drago_tx') || '[]'),
+        form: { title: '', amount: '' },
+
+        get totalSaldo() {
+          return this.transactions.reduce((acc, tx) => {
+            return tx.type === 'in' ? acc + Number(tx.amount) : acc - Number(tx.amount);
+          }, 0);
+        },
+
+        init() {
+          this.$nextTick(() => this.renderChart());
+        },
+
+        formatRupiah(num) {
+          return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        },
+
+        progressPercent() {
+          if (!this.target || this.target <= 0) return 0;
+          const pct = Math.round((Math.max(this.totalSaldo, 0) / this.target) * 100);
+          return isNaN(pct) ? 0 : pct;
+        },
+
+        save() {
+          localStorage.setItem('drago_tx', JSON.stringify(this.transactions));
+          localStorage.setItem('drago_target', this.target);
+          localStorage.setItem('drago_name', this.userName);
+          this.renderChart();
+        },
+
+        addTx(type) {
+          const amt = Number(this.form.amount);
+          if (!amt || amt <= 0) {
+            alert('Masukkan nominal yang benar!');
+            return;
+          }
+          const title = this.form.title.trim() || (type === 'in' ? 'Pemasukan' : 'Pengeluaran');
+          const date = new Date().toLocaleDateString('id-ID', {
+            day: '2-digit', month: 'short', year: 'numeric'
+          });
+          this.transactions.unshift({ id: Date.now(), title, amount: amt, type, date });
+          this.form.title = '';
+          this.form.amount = '';
+          this.save();
+        },
+
+        removeTx(index) {
+          this.transactions.splice(index, 1);
+          this.save();
+        },
+
+        resetAll() {
+          if (confirm('Hapus semua riwayat transaksi?')) {
+            this.transactions = [];
+            this.save();
+          }
+        },
+
+        setTarget() {
+          const input = prompt('Masukkan target tabungan baru (angka saja):', this.target);
+          const val = Number(input);
+          if (val > 0) {
+            this.target = val;
+            this.save();
+          }
+        },
+
+        editName() {
+          const input = prompt('Masukkan nama profil:', this.userName);
+          if (input && input.trim()) {
+            this.userName = input.trim();
+            this.save();
+          }
+        },
+
+        changePP(event) {
+          const file = event.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            this.profileImg = e.target.result;
+            localStorage.setItem('drago_pp', this.profileImg);
+          };
+          reader.readAsDataURL(file);
+        },
+
+        renderChart() {
+          const ctx = document.getElementById('saldoChart');
+          if (!ctx) return;
+
+          const ordered = [...this.transactions].reverse();
+          let running = 0;
+          const labels = ['Awal'];
+          const data = [0];
+
+          ordered.forEach((tx) => {
+            running += tx.type === 'in' ? Number(tx.amount) : -Number(tx.amount);
+            labels.push(tx.date);
+            data.push(running);
+          });
+
+          if (chartInstance) chartInstance.destroy();
+
+          chartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [{
+                label: 'Saldo',
+                data,
+                borderColor: '#34d399',
+                backgroundColor: 'rgba(52, 211, 153, 0.15)',
+                borderWidth: 2.5,
+                tension: 0.35,
+                fill: true,
+                pointRadius: 3
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+                y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } }
+              }
+            }
+          });
+        }
+      };
+    }
+  </script>
+</body>
+</html>
